@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+venv/
+.venv/
+roms/*.bin
+roms/*.mpc
+outputs/*.csv
+outputs/*.xdf
