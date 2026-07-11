@@ -1,17 +1,25 @@
 import csv
+from pathlib import Path
+
 from rom_utils import u16be
 
 
-def export_map_csv(data, map_addr, rows, cols, filename):
-    with open(filename, "w", newline="") as f:
-        writer = csv.writer(f)
+def export_map_csv(data, map_info, output_path):
+    map_address = map_info["address"]
+    rows = map_info["rows"]
+    columns = map_info["columns"]
+
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with output_path.open("w", newline="") as file:
+        writer = csv.writer(file)
 
         for row in range(rows):
-            values = []
-            for col in range(cols):
-                addr = map_addr + ((row * cols + col) * 2)
-                values.append(u16be(data, addr))
+            row_values = []
 
-            writer.writerow(values)
+            for column in range(columns):
+                address = map_address + ((row * columns + column) * 2)
+                row_values.append(u16be(data, address))
 
-    print(f"Saved: {filename}")
+            writer.writerow(row_values)

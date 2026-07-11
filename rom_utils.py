@@ -1,12 +1,14 @@
 from pathlib import Path
 
-ROM_PATH = Path("2007KawasakiSTX15FstockCopy.bin")
 
+def load_rom(path):
+    path = Path(path)
 
-def load_rom():
-    data = ROM_PATH.read_bytes()
-    print(f"Loaded: {ROM_PATH}")
-    print(f"Size: {len(data)} bytes")
+    data = path.read_bytes()
+
+    print(f"Loaded: {path.name}")
+    print(f"ROM size: {len(data)} bytes")
+
     return data
 
 
@@ -20,9 +22,11 @@ def read_words(data, addr, count):
 
 def u16be_bytes(values):
     out = bytearray()
+
     for value in values:
         out.append((value >> 8) & 0xFF)
         out.append(value & 0xFF)
+
     return bytes(out)
 
 
@@ -33,8 +37,10 @@ def search_sequence(data, values):
 
     while True:
         index = data.find(sequence, start)
+
         if index == -1:
             break
+
         hits.append(index)
         start = index + 1
 

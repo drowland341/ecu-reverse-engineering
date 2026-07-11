@@ -1,33 +1,70 @@
 from pathlib import Path
 
-from find_axis import search_sequence
+from export_map import export_map_csv
+from find_axis import find_known_axes
+from profiles.stx15f_2007 import PROFILE
 from rom_utils import load_rom
+from compare_maps import (
+    compare_profile_maps,
+    print_top_comparisons,
+    save_comparison_csv,
+)
 
-ROM = Path("roms/2007_STX15F.bin")
+ROM_PATH = Path("roms/2007KawasakiSTX15FstockCopy.bin")
+OUTPUT_DIRECTORY = Path("outputs")
 
 
 def main():
-    data = load_rom(ROM)
+    data = load_rom(ROM_PATH)
 
-    print(f"Loaded {ROM.name}")
-    print(f"ROM size: {len(data)} bytes")
+    print(f"\nProfile: {PROFILE['name']}")
 
-    # Find RPM axis
-    rpm_axis = [
-        256,320,384,448,512,
-        640,768,896,1024,
-        1152,1280,1408,
-        1536,1664,1792,
-        1920,2048
-    ]
+    axis_results = find_known_axes(
+        data=data,
+        axes=PROFILE["axes"],
+        output_path=OUTPUT_DIRECTORY / "axis_hits.csv",
+    )
 
-    hits = search_sequence(data, rpm_axis)
+    print("\nAxis search results:")
 
-    if hits:
-        print("RPM axis found:")
-        for h in hits:
-            print(hex(h))
+    for result in axis_results:
+        if result["address"] is None:
+            print(f"  {result['axis_name']}: not found")
+        else:
+            print(
+                f"  {result['axis_name']}: "
+                f"0x{result['address']:05X}"
+            )
 
+    for map_name, map_info in PROFILE["maps"].items():
+        output_path = OUTPUT_DIRECTORY / f"{map_name}.csv"
+
+        export_map_csv(
+            data=data,
+            map_info=map_info,
+            output_path=output_path,
+        )
+
+        print(
+            f"Exported {map_name} from "
+            f"0x{map_info['address']:05X} to {output_path}"
+        )
+        comparison_results = compare_profile_maps(
+            data=data,
+            maps=PROFILE["maps"],
+        )
+
+        print_top_comparisons(
+            comparison_results,
+            limit=40,
+        )
+
+        save_comparison_csv(
+            comparison_results,
+            OUTPUT_DIRECTORY / "map_comparisons.csv",
+        )
+
+print("\nSaved: outputs/map_comparisons.csv")
 
 if __name__ == "__main__":
     main()
