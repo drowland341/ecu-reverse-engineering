@@ -9,8 +9,18 @@ from compare_maps import (
     print_top_comparisons,
     save_comparison_csv,
 )
+from group_map_families import (
+    compare_families,
+    group_identical_maps,
+    print_families,
+    print_family_comparisons,
+    save_difference_map,
+    save_family_comparisons_csv,
+    save_family_membership_csv,
+)
 
-ROM_PATH = Path("roms/2007KawasakiSTX15FstockCopy.bin")
+
+ROM_PATH = Path("2007KawasakiSTX15FstockCopy.bin")
 OUTPUT_DIRECTORY = Path("outputs")
 
 
@@ -63,6 +73,56 @@ def main():
             comparison_results,
             OUTPUT_DIRECTORY / "map_comparisons.csv",
         )
+
+        families = group_identical_maps(
+            data=data,
+            maps=PROFILE["maps"],
+        )
+
+        print_families(families)
+
+        family_comparisons = compare_families(families)
+
+        print_family_comparisons(
+            family_comparisons,
+            limit=30,
+        )
+
+        save_family_membership_csv(
+            families,
+            OUTPUT_DIRECTORY / "map_families.csv",
+        )
+
+        save_family_comparisons_csv(
+            family_comparisons,
+            OUTPUT_DIRECTORY / "family_comparisons.csv",
+        )
+
+        print("\nSaved: outputs/map_families.csv")
+        print("Saved: outputs/family_comparisons.csv")
+
+        family_lookup = {
+            family["family_name"]: family
+            for family in families
+        }
+
+        for comparison in family_comparisons[:10]:
+            family_a = family_lookup[comparison["family_a"]]
+            family_b = family_lookup[comparison["family_b"]]
+
+            filename = (
+                f"difference_"
+                f"{family_a['family_name']}_"
+                f"{family_b['family_name']}.csv"
+            )
+
+            save_difference_map(
+                family_a=family_a,
+                family_b=family_b,
+                output_path=OUTPUT_DIRECTORY / filename,
+            )
+
+            print(f"Saved: outputs/{filename}")
 
 print("\nSaved: outputs/map_comparisons.csv")
 

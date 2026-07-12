@@ -89,7 +89,7 @@ PROFILE = {
 
         "map_04A0A": {
             "address": 0x04A0A,
-            "rows": 15,
+            "rows": 14,
             "columns": 21,
             "data_type": "u16be",
             "status": "candidate",
